@@ -19,7 +19,7 @@ def main(path: Path | None) -> None:
 
     If PATH is given, it is read from there. Otherwise the platform-default
     location is used.
-    """  # ruff:ignore[undocumented-raised-exception]
+    """  # ruff:ignore[docstring-missing-exception]
     try:
         payload = get_dbeaver_credentials(path)
     except RuntimeError as exc:
