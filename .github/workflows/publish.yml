@@ -20,8 +20,8 @@ jobs:
         name: 'Wait for workflows'
         run: |
           sha="$COMMIT_SHA"
-          required_workflows=()
-          optional_workflows=('Prettier' 'QA' 'Spelling' 'markdownlint')
+          required_workflows=('Build' 'Tests')
+          optional_workflows=('PSScriptAnalyzer' 'Prettier' 'QA' 'Spelling' 'clang-format' 'markdownlint')
           process_workflow() {
             local workflow="$1" treat_missing="$2"
             local run status conclusion
@@ -77,14 +77,12 @@ jobs:
           done
           echo '::error::Timed out waiting for workflows.'
           exit 1
-  publish:
-    environment: 'release'
-    name: 'Publish'
+  build-sdist:
+    name: 'Build sdist'
     needs:
       - 'check'
     permissions:
-      contents: 'write'
-      id-token: 'write'
+      contents: 'read'
     runs-on: 'ubuntu-latest'
     steps:
       - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -97,15 +95,105 @@ jobs:
         uses: 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         with:
           enable-cache: false
-      - run: 'uv build'
+      - name: 'Build sdist'
+        run: 'uv build --sdist'
+      - uses: 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        with:
+          name: 'sdist'
+          path: 'dist/*.tar.gz'
+  build-wheels:
+    name: 'Build wheels'
+    needs:
+      - 'check'
+    permissions:
+      contents: 'read'
+    runs-on: '${{ matrix.os }}'
+    steps:
+      - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        with:
+          persist-credentials: false
+      - uses: 'pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e'
+        env:
+          CIBW_ARCHS: '${{ matrix.cibw_archs }}'
+          CIBW_BEFORE_ALL_LINUX: 'yum install -y openssl-devel || apk add openssl-dev'
+          CIBW_BUILD: 'cp310-* cp311-* cp312-* cp313-* cp314-* cp314t-*'
+          CIBW_ENABLE: 'cpython-freethreading'
+          CIBW_SKIP: '*-win32 pp*'
+      - uses: 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        with:
+          name: 'wheels-${{ matrix.os }}-${{ matrix.cibw_archs }}'
+          path: './wheelhouse/*.whl'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cibw_archs: 'x86_64'
+            os: 'ubuntu-latest'
+          - cibw_archs: 'aarch64'
+            os: 'ubuntu-24.04-arm'
+          - cibw_archs: 'universal2'
+            os: 'macos-latest'
+          - cibw_archs: 'AMD64'
+            os: 'windows-latest'
+          - cibw_archs: 'ARM64'
+            os: 'windows-11-arm'
+  publish:
+    environment: 'release'
+    name: 'Publish'
+    needs:
+      - 'build-sdist'
+      - 'build-wheels'
+    permissions:
+      contents: 'write'
+      id-token: 'write'
+    runs-on: 'ubuntu-latest'
+    steps:
+      - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        with:
+          persist-credentials: false
+      - uses: 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
+        with:
+          merge-multiple: true
+          path: 'dist'
+          pattern: 'wheels-*'
+      - uses: 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
+        with:
+          name: 'sdist'
+          path: 'dist'
+      - name: 'Stage shell and batch scripts for release'
+        run: |
+          mkdir -p release-scripts
+          cp dbeaver-creds release-scripts/dbeaver-creds.sh
+          cp dbeaver-creds.bat release-scripts/dbeaver-creds.bat
       - uses: 'pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086'
       - env:
           GH_REPO: '${{ github.repository }}'
           GH_TOKEN: '${{ github.token }}'
         name: 'Create or update draft release'
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --notes '' dist/*.tar.gz dist/*.whl ||
-            gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.whl --clobber
+          files=(dist/*.tar.gz dist/*.whl release-scripts/dbeaver-creds.sh
+            release-scripts/dbeaver-creds.bat)
+          gh release create "$GITHUB_REF_NAME" --draft --notes '' "${files[@]}" ||
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+  publish-gallery:
+    name: 'Publish to PowerShell Gallery'
+    needs:
+      - 'check'
+    permissions:
+      contents: 'read'
+    runs-on: 'windows-latest'
+    steps:
+      - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        with:
+          persist-credentials: false
+      - name: 'Clean up'
+        run: 'Remove-Item -Path .\DBeaverCreds\*.Tests.ps1 -Force -ErrorAction SilentlyContinue'
+        shell: 'pwsh'
+      - env:
+          NUGET_API_KEY: '${{ secrets.NUGET_API_KEY }}'
+        name: 'Publish to PowerShell Gallery'
+        run: 'Publish-Module -Name .\DBeaverCreds -NuGetApiKey $env:NUGET_API_KEY'
+        shell: 'pwsh'
 name: 'Publish'
 'on':
   push:

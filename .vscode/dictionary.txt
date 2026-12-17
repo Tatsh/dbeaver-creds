@@ -16,6 +16,8 @@ bsky
 cdecl
 cdrommsf
 choco
+cibuildwheel
+cibw
 clangarm
 cmocka
 cmocka's
@@ -27,6 +29,7 @@ conv
 coveragerc
 coverallsapp
 cpack
+cpython
 creds
 ctest
 ctypes
@@ -61,6 +64,7 @@ fileversion
 flathub
 foxundermoon
 fprintf
+freethreading
 fsanitize
 functools
 gcda
