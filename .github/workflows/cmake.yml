@@ -77,7 +77,7 @@ jobs:
           mkdir wheelcheck
           unzip -q stage/*.whl -d wheelcheck
           find stage wheelcheck -type f \( -name 'dbeaver-creds' -o -name '*.so' \) -print0 |
-            xargs -0 lipo -verify_arch arm64 x86_64
+            xargs -0 -I{} lipo {} -verify_arch arm64 x86_64
       # Release binaries link the release CRT. The scan below reports markers
       # such as VCRUNTIME140D or ucrtbased and fails the job when the staged
       # executable or the extension module in the wheel references a debug
