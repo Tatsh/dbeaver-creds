@@ -3,6 +3,7 @@ anchore
 appimage
 appimagetool
 archflags
+archs
 asan
 asyncio
 autobrief

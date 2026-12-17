@@ -76,8 +76,16 @@ jobs:
         run: |
           mkdir wheelcheck
           unzip -q stage/*.whl -d wheelcheck
-          find stage wheelcheck -type f \( -name 'dbeaver-creds' -o -name '*.so' \) -print0 |
-            xargs -0 -I{} lipo {} -verify_arch arm64 x86_64
+          count=0
+          while IFS= read -r -d '' file; do
+            echo "${file}: $(lipo -archs "${file}")"
+            lipo "${file}" -verify_arch arm64 x86_64
+            count=$((count + 1))
+          done < <(find stage wheelcheck -type f \( -name 'dbeaver-creds' -o -name '*.so' \) -print0)
+          if [[ ${count} -eq 0 ]]; then
+            echo '::error::No binaries were found to verify.'
+            exit 1
+          fi
       # Release binaries link the release CRT. The scan below reports markers
       # such as VCRUNTIME140D or ucrtbased and fails the job when the staged
       # executable or the extension module in the wheel references a debug
