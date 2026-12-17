@@ -17,9 +17,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev
+      # macOS uses the native CommonCrypto backend, and both architectures are built into one
+      # binary. ARCHFLAGS makes scikit-build-core build and tag a universal2 wheel.
       - if: "runner.os == 'macOS'"
-        name: 'Install dependencies (macOS)'
-        run: 'brew install openssl@3'
+        name: 'Build both macOS architectures'
+        run: |
+          echo 'ARCHFLAGS=-arch arm64 -arch x86_64' >> "$GITHUB_ENV"
+          echo 'CMAKE_OSX_ARCHITECTURES=arm64;x86_64' >> "$GITHUB_ENV"
       - env:
           BUILD_TYPE: '${{ matrix.build-type }}'
         if: "runner.os != 'Windows'"
@@ -66,6 +70,14 @@ jobs:
           cp dist/*.whl stage/
           bin=$(find "${GITHUB_WORKSPACE}/build/src" -maxdepth 2 -name 'dbeaver-creds' -o -name 'dbeaver-creds.exe' | head -1)
           if [ -n "$bin" ]; then cp "$bin" stage/; fi
+      - if: "runner.os == 'macOS'"
+        name: 'Verify universal binaries'
+        shell: 'bash'
+        run: |
+          mkdir wheelcheck
+          unzip -q stage/*.whl -d wheelcheck
+          find stage wheelcheck -type f \( -name 'dbeaver-creds' -o -name '*.so' \) -print0 |
+            xargs -0 lipo -verify_arch arm64 x86_64
       # Release binaries link the release CRT. The scan below reports markers
       # such as VCRUNTIME140D or ucrtbased and fails the job when the staged
       # executable or the extension module in the wheel references a debug
@@ -149,7 +161,6 @@ jobs:
           - 'Debug'
           - 'Release'
         os:
-          - 'macos-15-intel'
           - 'macos-latest'
           - 'ubuntu-24.04-arm'
           - 'ubuntu-latest'

@@ -2,6 +2,7 @@ analyzer
 anchore
 appimage
 appimagetool
+archflags
 asan
 asyncio
 autobrief
@@ -87,6 +88,7 @@ libera
 librsvg
 libsonnet
 linters
+lipo
 lpwstr
 maml
 manpages
