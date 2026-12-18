@@ -17,6 +17,7 @@ workflows:
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
     '.github/workflows/flatpak.yml':
         - 'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
@@ -33,7 +34,7 @@ workflows:
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
     '.github/workflows/powershell.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
         - 'microsoft/psscriptanalyzer-action@6b2948b1944407914a58661c49941824d149734f'
     '.github/workflows/prettier.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -46,7 +47,7 @@ workflows:
         - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'
-        - 'pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e'
+        - 'pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93'
         - 'pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086'
     '.github/workflows/qa.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -102,11 +103,6 @@ dependencies:
         commit: 'sha1-9000827ccba6bdab643e8b6fd33ac0654aef8333'
         owner_id: 44036562
         repo_id: 192626254
-    'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97':
-        ref: 'v7.0.0'
-        commit: 'sha1-5fda3b95a4ea91299a34e894583c3862153e4b97'
-        owner_id: 44036562
-        repo_id: 192625525
     'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0':
         ref: 'v7.1.0'
         commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
@@ -157,9 +153,9 @@ dependencies:
         commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
-    'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3':
+        ref: 'v4.39.6'
+        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
         owner_id: 9919
         repo_id: 259445878
     'microsoft/psscriptanalyzer-action@6b2948b1944407914a58661c49941824d149734f':
@@ -172,13 +168,11 @@ dependencies:
         commit: 'sha1-3c51bf698df1e37b2261f53cb67797b97761185c'
         owner_id: 6759993
         repo_id: 213203501
-    'pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e':
-        ref: 'v4.3.5'
-        commit: 'sha1-f9b966cfadf4109556cadc5bb39ddb72d0ce664e'
+    'pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93':
+        ref: 'v4.4.0'
+        commit: 'sha1-c00fd09edf27d24e38c7ca523f71e198115bee93'
         owner_id: 647025
         repo_id: 85508223
-        uses:
-            - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     'pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086':
         ref: 'v1.14.3'
         commit: 'sha1-7245906fb61fa33a13554f9d5fb856fe61758086'
