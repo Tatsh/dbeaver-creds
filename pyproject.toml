@@ -212,6 +212,7 @@ exclude = ["**/*.c", "**/*.h", "**/CMakeLists.txt"]
 packages = ["dbeaver_creds"]
 
 [tool.uv]
+constraint-dependencies = ["roman<5.3"]
 default-groups = "all"
 exclude-newer = "1 week"
 
