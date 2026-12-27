@@ -109,7 +109,7 @@ jobs:
         run: >-
           echo out=$("$env:GITHUB_WORKSPACE" -Replace "\\","/") | Out-File
           -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-      - uses: 'msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c'
+      - uses: 'msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e'
         with:
           install: 'make'
           msystem: '${{ matrix.msystem }}'
