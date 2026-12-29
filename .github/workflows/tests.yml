@@ -155,11 +155,13 @@ jobs:
           find "${WORKSPACE}/build" -name 'test_*.c.gcda' -delete
           find "${WORKSPACE}/build" -name 'wrappers.c.gcda' -delete
         shell: 'msys2 {0}'
-      - if: "matrix.build-type == 'Debug'"
+      - env:
+          WORKSPACE: '${{ steps.fixed_workspace.outputs.out }}'
+        if: "matrix.build-type == 'Debug'"
         name: 'Generate coverage information'
-        run: >-
-          lcov --capture --directory build
-          --output-file coverage.lcov
+        run: |
+          lcov --capture --directory build --output-file coverage.lcov
+          sed -i "s|SF:${WORKSPACE}/|SF:|g" coverage.lcov
         shell: 'msys2 {0}'
       - if: "matrix.build-type == 'Debug'"
         name: 'Coveralls'
