@@ -1,6 +1,5 @@
 analyzer
 anchore
-Ångström
 appimage
 appimagetool
 archflags
@@ -222,3 +221,4 @@ yapf
 yapfignore
 yarnrc
 zizmor
+Ångström
