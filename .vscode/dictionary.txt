@@ -13,6 +13,7 @@ automodule
 autouse
 bascom
 behavior
+brda
 bsky
 cdecl
 cdrommsf
@@ -56,6 +57,7 @@ endfunction
 esac
 esbenp
 esbonio
+excl
 failglob
 fileflags
 fileflagsmask
@@ -63,6 +65,7 @@ fileos
 filesubtype
 fileversion
 flathub
+fnda
 foxundermoon
 fprintf
 freethreading
@@ -70,6 +73,7 @@ fsanitize
 functools
 gcda
 gcov
+gcov's
 genindex
 geninfo
 globaltoc
