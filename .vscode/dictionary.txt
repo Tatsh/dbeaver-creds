@@ -1,5 +1,6 @@
 analyzer
 anchore
+Ångström
 appimage
 appimagetool
 archflags
@@ -70,6 +71,7 @@ functools
 gcda
 gcov
 genindex
+geninfo
 globaltoc
 gmock
 graphviz
@@ -216,4 +218,3 @@ yapf
 yapfignore
 yarnrc
 zizmor
-Ångström

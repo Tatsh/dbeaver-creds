@@ -158,7 +158,7 @@ jobs:
       - if: "matrix.build-type == 'Debug'"
         name: 'Generate coverage information'
         run: |
-          lcov --capture --directory build --substitute 's#D:/#/d/#g' \
+          lcov --capture --directory build --rc geninfo_adjust_src_path='D:/ => /d/' \
             --output-file coverage.lcov
           sed -i "s|SF:$(pwd)/|SF:|g" coverage.lcov
           echo "SF records: $(grep -c '^SF:' coverage.lcov)"
