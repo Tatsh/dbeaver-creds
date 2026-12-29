@@ -160,7 +160,7 @@ jobs:
         run: |
           lcov --capture --directory build --rc geninfo_adjust_src_path='D:/ => /d/' \
             --output-file coverage.lcov
-          sed -i "s|SF:$(pwd)/|SF:|g" coverage.lcov
+          sed -i "s|^SF:.*$(pwd)/|SF:|g" coverage.lcov
           echo "SF records: $(grep -c '^SF:' coverage.lcov)"
           grep '^SF:' coverage.lcov | head -5
         shell: 'msys2 {0}'
